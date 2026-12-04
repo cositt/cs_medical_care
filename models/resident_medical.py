@@ -7,6 +7,21 @@ class ResidentMedical(models.Model):
     weight_kg = fields.Float(string="Peso (kg)")
     height_cm = fields.Float(string="Talla (cm)")
 
+    last_psychiatry_consultation_date = fields.Datetime(
+        string='Última consulta de psiquiatría',
+        compute='_compute_last_consultation_dates',
+        store=True,
+        index=True,
+        help='Fecha de la última consulta completada con un psiquiatra.',
+    )
+    last_nursing_consultation_date = fields.Datetime(
+        string='Última consulta de enfermería',
+        compute='_compute_last_consultation_dates',
+        store=True,
+        index=True,
+        help='Fecha de la última consulta completada con enfermería.',
+    )
+
     prescription_ids = fields.One2many(
         "cs.prescription",
         "resident_id",
@@ -98,6 +113,25 @@ class ResidentMedical(models.Model):
         string="Seguimientos pendientes",
         compute="_compute_medical_counts",
     )
+
+    @api.depends(
+        'consultation_ids.consultation_date',
+        'consultation_ids.state',
+        'consultation_ids.medical_professional_id',
+        'consultation_ids.medical_professional_id.job_title',
+    )
+    def _compute_last_consultation_dates(self):
+        for rec in self:
+            done = rec.consultation_ids.filtered(lambda c: c.state == 'completada')
+            rec.last_psychiatry_consultation_date = rec._last_consultation_date(done, 'psiquiatra')
+            rec.last_nursing_consultation_date = rec._last_consultation_date(done, 'enfermero')
+
+    @staticmethod
+    def _last_consultation_date(consultations, job_title):
+        dates = consultations.filtered(
+            lambda c: c.medical_professional_id.job_title == job_title
+        ).mapped('consultation_date')
+        return max(dates) if dates else False
 
     @api.depends(
         "prescription_ids",

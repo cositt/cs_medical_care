@@ -31,7 +31,7 @@ class MedicalConsultation(models.Model):
         string='Profesional Médico',
         required=True,
         tracking=True,
-        domain=[('job_title', 'in', ['médico', 'enfermero'])],
+        domain=[('job_title', 'in', ['médico', 'psiquiatra', 'enfermero'])],
         help='Médico o profesional que realiza la consulta'
     )
     
