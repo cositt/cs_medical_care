@@ -145,8 +145,22 @@ class ResidentMedical(models.Model):
         "medical_followup_ids",
         "medical_followup_ids.state",
     )
+    @api.depends_context("uid")
     def _compute_medical_counts(self):
+        # Sin permiso de lectura sobre lo médico (p. ej. Administración) los contadores son 0.
+        can_read = self.env["cs.medical.consultation"].has_access("read")
         for rec in self:
+            if not can_read:
+                rec.prescription_active_count = 0
+                rec.prescription_total_count = 0
+                rec.consultation_count = 0
+                rec.medical_history_count = 0
+                rec.medical_rescue_count = 0
+                rec.medical_analgesia_count = 0
+                rec.medical_test_count = 0
+                rec.medical_treatment_count = 0
+                rec.medical_followup_pending_count = 0
+                continue
             rec.prescription_active_count = len(
                 rec.prescription_ids.filtered(lambda p: p.state == "activa")
             )
