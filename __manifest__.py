@@ -1,6 +1,6 @@
 {
     'name': 'Centro Sanitario - Atención Médica',
-    'version': '1.2.0',
+    'version': '1.3.0',
     'category': 'Healthcare',
     'author': 'Equilibrium',
     'license': 'LGPL-3',
