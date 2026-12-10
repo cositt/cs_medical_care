@@ -94,3 +94,13 @@ class TestLastConsultation(TransactionCase):
                 self.env.ref('cs_medical_care.' + view_xmlid).id, view_type='list')['arch']
             self.assertIn('nulls first', arch)
             self.assertIn(field, arch)
+
+    def test_general_medicine_has_its_own_date(self):
+        self._consultation(self.doctor, datetime(2026, 11, 3, 9, 0))
+        self._consultation(self.doctor, datetime(2026, 11, 28, 9, 0))
+        self._consultation(self.nurse, datetime(2026, 12, 1, 9, 0))
+        self.assertEqual(self.resident.last_medical_consultation_date, datetime(2026, 11, 28, 9, 0))
+
+    def test_medical_list_exists(self):
+        action = self.env.ref('cs_medical_care.action_resident_last_medical')
+        self.assertEqual(action.res_model, 'cs.resident')

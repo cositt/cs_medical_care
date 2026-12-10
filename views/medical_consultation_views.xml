@@ -52,6 +52,20 @@
                                 <field name="diagnosis" nolabel="1" placeholder="Diagnóstico..."/>
                             </group>
                         </group>
+                        <group string="Constantes y glucemia">
+                            <group>
+                                <field name="blood_pressure_systolic"/>
+                                <field name="blood_pressure_diastolic"/>
+                                <field name="heart_rate"/>
+                                <field name="temperature"/>
+                            </group>
+                            <group>
+                                <field name="oxygen_saturation"/>
+                                <field name="weight"/>
+                                <field name="glycemia"/>
+                                <field name="glycemia_moment" invisible="not glycemia"/>
+                            </group>
+                        </group>
                         <group>
                             <group string="Codificación CIE-10">
                                 <field name="diagnosis_cie10_code" placeholder="Ej: F10.2"/>

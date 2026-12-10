@@ -1,4 +1,5 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 
 from .administration_utils import format_float_time
 
@@ -50,6 +51,22 @@ class MedicalTreatmentLine(models.Model):
         string="Si precisa (PRN)",
         help="Medicación que no se da a una hora fija sino cuando hace falta. No genera tomas en la hoja diaria.",
     )
+    prn_max_doses = fields.Integer(
+        string="Máx. tomas al día", help="0 = sin máximo. Si se supera, se avisa al equipo médico.",
+    )
+    prn_indication = fields.Char(string="Motivo / cuándo darlo")
+    prn_monitor_allowed = fields.Boolean(
+        string="Lo pueden dar las monitoras",
+        help="Si está marcado, las monitoras ven esta pauta y pueden registrar su administración.",
+    )
+
+    @api.constrains("is_prn", "prn_monitor_allowed", "prn_max_doses")
+    def _check_prn(self):
+        for line in self:
+            if line.prn_monitor_allowed and not line.is_prn:
+                raise ValidationError(_("Solo una medicación «si precisa» puede marcarse como dable por las monitoras."))
+            if line.prn_max_doses < 0:
+                raise ValidationError(_("El máximo de tomas al día no puede ser negativo."))
 
     @api.depends("time_ids.time")
     def _compute_time_summary(self):

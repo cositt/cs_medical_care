@@ -8,3 +8,5 @@ from . import medical_prn_rescue
 from . import treatment_line_time
 from . import administration_slot
 from . import administration
+from . import followup_appointment
+from . import consultation_vitals
