@@ -1,5 +1,6 @@
 from datetime import date, datetime
 
+from odoo.service.model import call_kw
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import TransactionCase, tagged
 
@@ -215,3 +216,21 @@ class TestMedicationAdministration(TransactionCase):
         self.assertIn(self.nurse, offered)
         self.assertNotIn(cook, offered)
         self.assertNotIn(idle, offered)
+
+    # ── List header button and layout (ticket 10-dic) ──────────────────────────
+    def test_generate_button_works_as_a_list_header_button(self):
+        """The web client calls a header button with the selected ids (none here): it must not fail."""
+        self._treatment(times=(23.99,))
+        result = call_kw(self.Admin, 'action_generate_today', [[]], {})
+        self.assertEqual(result['tag'], 'display_notification')
+
+    def test_generate_button_still_skips_times_already_past(self):
+        self._treatment(times=(0.0,))
+        call_kw(self.Admin, 'action_generate_today', [[]], {})
+        today = self.env['cs.medical.administration'].search([('resident_id', '=', self.resident.id)])
+        self.assertFalse(today)
+
+    def test_sheet_opens_with_the_slots_unfolded(self):
+        arch = self.env['ir.ui.view'].browse(
+            self.env.ref('cs_medical_care.view_administration_list').id)._get_combined_arch()
+        self.assertEqual(arch.get('expand'), '1')
