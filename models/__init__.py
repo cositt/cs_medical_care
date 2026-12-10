@@ -5,3 +5,6 @@ from . import resident_medical
 from . import additional_medical
 from . import treatment_line
 from . import medical_prn_rescue
+from . import treatment_line_time
+from . import administration_slot
+from . import administration

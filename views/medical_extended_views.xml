@@ -196,10 +196,12 @@
         <field name="name">cs.medical.treatment.line.list</field>
         <field name="model">cs.medical.treatment.line</field>
         <field name="arch" type="xml">
-            <list editable="bottom">
+            <list>
                 <field name="sequence" widget="handle"/>
                 <field name="description"/>
                 <field name="dose"/>
+                <field name="time_summary"/>
+                <field name="is_prn" optional="show"/>
                 <field name="frequency"/>
                 <field name="route"/>
                 <field name="notes"/>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_treatment_line_form" model="ir.ui.view">
+        <field name="name">cs.medical.treatment.line.form</field>
+        <field name="model">cs.medical.treatment.line</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="description"/>
+                            <field name="dose"/>
+                            <field name="route"/>
+                        </group>
+                        <group>
+                            <field name="frequency"/>
+                            <field name="notes"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="is_prn"/>
+                    </group>
+                    <separator string="Horas de toma (generan la hoja de administración)" invisible="is_prn"/>
+                    <field name="time_ids" invisible="is_prn">
+                        <list editable="bottom">
+                            <field name="time" widget="float_time"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>
