@@ -141,9 +141,10 @@ class MedicalAdministration(models.Model):
     def _cron_generate_today(self):
         self._generate_for_date(fields.Date.context_today(self.with_context(tz=DEFAULT_TZ)))
 
-    @api.model
     def action_generate_today(self):
-        """Button: today's doses for treatments started after the daily run; times already past are skipped."""
+        """Button: today's doses for treatments started after the daily run; times already past are skipped.
+
+        Not ``@api.model``: a list header button is called with the selected ids (none, here)."""
         today = fields.Date.context_today(self)
         created = self._generate_for_date(today, skip_before=fields.Datetime.now())
         return {
