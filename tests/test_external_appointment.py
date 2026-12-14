@@ -87,3 +87,15 @@ class TestExternalAppointment(TransactionCase):
         cita = self._appointment(companion_id=False)
         self.Followup._cron_remind_appointments(today=date(2026, 12, 14))
         self.assertIn(shared, cita.activity_ids.mapped('user_id'))
+
+
+@tagged('post_install', '-at_install', 'cs_medical_care')
+class TestAppointmentReminderCron(TransactionCase):
+    """The day-before reminder must actually be scheduled, not only implemented."""
+
+    def test_reminder_cron_exists_and_is_active_daily(self):
+        cron = self.env.ref('cs_medical_care.cron_remind_appointments', raise_if_not_found=False)
+        self.assertTrue(cron, 'Falta la tarea programada del aviso de citas externas.')
+        self.assertTrue(cron.active)
+        self.assertEqual((cron.interval_number, cron.interval_type), (1, 'days'))
+        self.assertIn('_cron_remind_appointments', cron.code)
