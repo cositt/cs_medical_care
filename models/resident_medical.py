@@ -14,6 +14,13 @@ class ResidentMedical(models.Model):
         index=True,
         help='Fecha de la última consulta completada con un psiquiatra.',
     )
+    last_medical_consultation_date = fields.Datetime(
+        string='Última consulta de médico',
+        compute='_compute_last_consultation_dates',
+        store=True,
+        index=True,
+        help='Fecha de la última consulta completada con un médico.',
+    )
     last_nursing_consultation_date = fields.Datetime(
         string='Última consulta de enfermería',
         compute='_compute_last_consultation_dates',
@@ -125,6 +132,7 @@ class ResidentMedical(models.Model):
             done = rec.consultation_ids.filtered(lambda c: c.state == 'completada')
             rec.last_psychiatry_consultation_date = rec._last_consultation_date(done, 'psiquiatra')
             rec.last_nursing_consultation_date = rec._last_consultation_date(done, 'enfermero')
+            rec.last_medical_consultation_date = rec._last_consultation_date(done, 'médico')
 
     @staticmethod
     def _last_consultation_date(consultations, job_title):

@@ -202,6 +202,7 @@
                 <field name="dose"/>
                 <field name="time_summary"/>
                 <field name="is_prn" optional="show"/>
+                <field name="prn_monitor_allowed" optional="show"/>
                 <field name="frequency"/>
                 <field name="route"/>
                 <field name="notes"/>
@@ -259,8 +260,12 @@
         <field name="arch" type="xml">
             <list string="Seguimiento">
                 <field name="planned_date"/>
+                <field name="appointment_datetime" optional="show"/>
                 <field name="resident_id"/>
                 <field name="title"/>
+                <field name="is_external_appointment" optional="show"/>
+                <field name="appointment_place" optional="hide"/>
+                <field name="companion_id" optional="show"/>
                 <field name="state"/>
                 <field name="coordinator_id"/>
             </list>
@@ -286,6 +291,20 @@
                             <field name="consultation_id"/>
                         </group>
                     </group>
+                    <group string="Cita externa">
+                        <group>
+                            <field name="is_external_appointment"/>
+                            <field name="appointment_datetime" invisible="not is_external_appointment"
+                                   required="is_external_appointment"/>
+                            <field name="companion_id" invisible="not is_external_appointment"
+                                   options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="appointment_specialty" invisible="not is_external_appointment"/>
+                            <field name="appointment_place" invisible="not is_external_appointment"/>
+                            <field name="reminded" invisible="not is_external_appointment"/>
+                        </group>
+                    </group>
                     <group string="Indicaciones">
                         <field name="instructions" nolabel="1"/>
                     </group>
@@ -297,10 +316,30 @@
             </form>
         </field>
     </record>
+    <record id="medical_followup_calendar" model="ir.ui.view">
+        <field name="name">cs.medical.followup.calendar</field>
+        <field name="model">cs.medical.followup</field>
+        <field name="arch" type="xml">
+            <calendar string="Citas externas" date_start="appointment_datetime" mode="month"
+                      color="resident_id" quick_create="0">
+                <field name="resident_id"/>
+                <field name="title"/>
+                <field name="appointment_place"/>
+                <field name="companion_id"/>
+            </calendar>
+        </field>
+    </record>
     <record id="medical_followup_action" model="ir.actions.act_window">
         <field name="name">Seguimiento</field>
         <field name="res_model">cs.medical.followup</field>
         <field name="view_mode">list,form</field>
+    </record>
+    <record id="medical_appointment_action" model="ir.actions.act_window">
+        <field name="name">Citas externas</field>
+        <field name="res_model">cs.medical.followup</field>
+        <field name="view_mode">calendar,list,form</field>
+        <field name="domain">[('is_external_appointment', '=', True)]</field>
+        <field name="context">{'default_is_external_appointment': True}</field>
     </record>
 
     <menuitem id="cs_menu_medical_rescue" parent="cs_menu_medical" name="Rescates" action="medical_rescue_action" sequence="25"/>
@@ -308,6 +347,7 @@
     <menuitem id="cs_menu_medical_treatment" parent="cs_menu_medical" name="Tratamientos" action="medical_treatment_action" sequence="27"/>
     <menuitem id="cs_menu_medical_tests" parent="cs_menu_medical" name="Tests / pruebas" action="medical_clinic_test_action" sequence="28"/>
     <menuitem id="cs_menu_medical_followup" parent="cs_menu_medical" name="Seguimiento" action="medical_followup_action" sequence="29"/>
+    <menuitem id="cs_menu_medical_appointment" parent="cs_menu_medical" name="Citas externas" action="medical_appointment_action" sequence="31"/>
 
     </data>
 </odoo>

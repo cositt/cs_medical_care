@@ -17,8 +17,15 @@
                             <field name="notes"/>
                         </group>
                     </group>
-                    <group>
-                        <field name="is_prn"/>
+                    <group string="Si precisa (PRN)">
+                        <group>
+                            <field name="is_prn"/>
+                            <field name="prn_max_doses" invisible="not is_prn"/>
+                        </group>
+                        <group>
+                            <field name="prn_indication" invisible="not is_prn"/>
+                            <field name="prn_monitor_allowed" invisible="not is_prn"/>
+                        </group>
                     </group>
                     <separator string="Horas de toma (generan la hoja de administración)" invisible="is_prn"/>
                     <field name="time_ids" invisible="is_prn">
