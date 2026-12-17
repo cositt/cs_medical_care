@@ -64,6 +64,11 @@ class ResidentMedical(models.Model):
         "resident_id",
         string="Tratamientos",
     )
+    medication_history_line_ids = fields.Many2many(
+        "cs.medical.treatment.line", compute="_compute_medication_history_line_ids",
+        string="Historial de medicación",
+        help="Todas las líneas de tratamiento del residente, activas y retiradas, de la más reciente a la más antigua.",
+    )
     medical_followup_ids = fields.One2many(
         "cs.medical.followup",
         "resident_id",
@@ -73,6 +78,14 @@ class ResidentMedical(models.Model):
         "cs.medical.prn.rescue",
         "resident_id",
         string="PRN / Rescates enfermería",
+    )
+
+    clinical_judgment = fields.Text(
+        string="Juicio clínico",
+        help="Lo escribe el psiquiatra/médico. Sale en el informe médico y en los informes de psicología.",
+    )
+    nursing_interview_id = fields.Many2one(
+        "cs.nursing.interview", string="Entrevista de ingreso", compute="_compute_nursing_interview_id",
     )
 
     # Enfermería
@@ -248,6 +261,35 @@ class ResidentMedical(models.Model):
             "domain": [("resident_id", "=", self.id)],
             "context": {"default_resident_id": self.id},
         }
+
+    def _compute_nursing_interview_id(self):
+        # sudo: only the id is kept; reading the interview itself stays under its own access rules.
+        interviews = self.env["cs.nursing.interview"].sudo().search([("resident_id", "in", self.ids)])
+        by_resident = {i.resident_id.id: i for i in interviews}
+        for rec in self:
+            rec.nursing_interview_id = by_resident.get(rec.id, False)
+
+    def action_open_nursing_interview(self):
+        """Open the admission interview of the resident, creating it the first time."""
+        self.ensure_one()
+        Interview = self.env["cs.nursing.interview"]
+        interview = Interview.search([("resident_id", "=", self.id)], limit=1)
+        if not interview:
+            interview = Interview.create({"resident_id": self.id})
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Entrevista de ingreso"),
+            "res_model": "cs.nursing.interview",
+            "view_mode": "form",
+            "res_id": interview.id,
+        }
+
+    @api.depends("medical_treatment_ids.line_ids.end_date", "medical_treatment_ids.line_ids.start_date")
+    def _compute_medication_history_line_ids(self):
+        Line = self.env["cs.medical.treatment.line"]
+        for rec in self:
+            rec.medication_history_line_ids = Line.search(
+                [("resident_id", "=", rec.id)], order="start_date desc, id desc")
 
     def action_open_medical_treatments(self):
         self.ensure_one()

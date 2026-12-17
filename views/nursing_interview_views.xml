@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_nursing_interview_form" model="ir.ui.view">
+        <field name="name">cs.nursing.interview.form</field>
+        <field name="model">cs.nursing.interview</field>
+        <field name="arch" type="xml">
+            <form string="Entrevista de ingreso">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="resident_id" readonly="1"/>
+                            <field name="voluntary" widget="radio" options="{'horizontal': true}"/>
+                        </group>
+                    </group>
+                    <group string="Antecedentes y consumo">
+                        <group>
+                            <field name="personal_history" placeholder="Antecedentes personales…"/>
+                            <field name="addictions" placeholder="Sustancias o conductas adictivas…"/>
+                        </group>
+                        <group>
+                            <field name="consumption_start"/>
+                            <field name="usual_amount"/>
+                            <field name="last_consumption"/>
+                        </group>
+                    </group>
+                    <group string="Tratamiento">
+                        <field name="usual_treatment" placeholder="Medicación que toma habitualmente…"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+</odoo>

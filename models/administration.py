@@ -115,7 +115,7 @@ class MedicalAdministration(models.Model):
             ('treatment_id.start_date', '<=', day),
             '|', ('treatment_id.end_date', '=', False), ('treatment_id.end_date', '>=', day),
             ('treatment_id.resident_id.state', '=', 'activo'),
-        ])
+        ] + self.env['cs.medical.treatment.line']._current_domain(day))
         existing = {
             (toma.line_id.id, toma.scheduled_datetime)
             for toma in self.search([('line_id', 'in', lines.ids), ('scheduled_date', '=', day)])

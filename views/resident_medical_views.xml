@@ -107,6 +107,23 @@
                         </list>
                     </field>
                 </group>
+                <group string="Historial de medicación" name="medication_history_group" colspan="2">
+                    <field name="medication_history_line_ids" nolabel="1" colspan="2">
+                        <list create="false" edit="false" delete="false"
+                              decoration-muted="history_status == 'withdrawn'">
+                            <field name="treatment_id"/>
+                            <field name="description"/>
+                            <field name="dose"/>
+                            <field name="frequency"/>
+                            <field name="start_date"/>
+                            <field name="end_date"/>
+                            <field name="history_status" widget="badge"
+                                   decoration-success="history_status == 'active'"
+                                   decoration-muted="history_status == 'withdrawn'"/>
+                            <field name="notes" string="Observación"/>
+                        </list>
+                    </field>
+                </group>
                 <group string="Rescates recientes">
                     <field name="medical_rescue_ids" nolabel="1" colspan="2"
                            context="{'default_resident_id': id}">
@@ -117,6 +134,10 @@
                             <field name="outcome"/>
                         </list>
                     </field>
+                </group>
+                <group string="Juicio clínico" name="clinical_judgment_group" colspan="2">
+                    <field name="clinical_judgment" nolabel="1" colspan="2"
+                           placeholder="Juicio clínico (sale en el informe médico)…"/>
                 </group>
                 <group string="Enfermería" name="nursing_group" colspan="2">
                     <group>
