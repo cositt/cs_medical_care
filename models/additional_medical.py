@@ -1,4 +1,4 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
 
@@ -226,6 +226,8 @@ class MedicalClinicTest(models.Model):
             ("functional", "Funcional"),
             ("cognitive", "Cognitivo"),
             ("ecg", "ECG / cardiaca"),
+            ("drug", "Test de drogas"),
+            ("alcohol", "Test de alcohol"),
             ("other", "Otra"),
         ],
         string="Tipo",
@@ -233,6 +235,23 @@ class MedicalClinicTest(models.Model):
         tracking=True,
     )
     title = fields.Char(string="Nombre / estudio", required=True)
+    substance_ids = fields.Many2many(
+        "cs.medical.test.substance", string="Sustancias",
+        help="Sustancias analizadas o detectadas en el test de drogas.",
+    )
+    test_result = fields.Selection(
+        [("negative", "Negativo"), ("positive", "Positivo"), ("inconclusive", "No concluyente")],
+        string="Resultado del test", tracking=True,
+        help="Obligatorio en los tests de drogas y de alcohol.",
+    )
+    result_value = fields.Char(
+        string="Valor", help="Opcional: p. ej. la tasa de alcohol (mg/L en aire espirado o g/L en sangre).",
+    )
+    performed_by_id = fields.Many2one(
+        "cs.worker", string="Realizado por",
+        domain="[('state', '=', 'activo'), ('job_title', 'not in', ['cocinero', 'limpiador', 'administrativo', 'director'])]",
+        help="Persona que hace el test.",
+    )
     result_summary = fields.Text(string="Resultado / conclusiones")
     ordered_by_id = fields.Many2one(
         "cs.worker",
@@ -247,6 +266,12 @@ class MedicalClinicTest(models.Model):
         "ir.attachment",
         string="Informes adjuntos",
     )
+
+    @api.constrains("test_category", "test_result")
+    def _check_screening_result(self):
+        for rec in self:
+            if rec.test_category in ("drug", "alcohol") and not rec.test_result:
+                raise ValidationError(_("Indica el resultado del test (negativo, positivo o no concluyente)."))
 
     @api.depends("resident_id", "test_date", "title", "test_category")
     def _compute_name(self):

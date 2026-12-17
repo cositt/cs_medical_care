@@ -1,6 +1,6 @@
 {
     'name': 'Centro Sanitario - Atención Médica',
-    'version': '1.4.1',
+    'version': '1.6.0',
     'category': 'Healthcare',
     'author': 'Equilibrium',
     'license': 'LGPL-3',
@@ -11,6 +11,7 @@
         'data/administration_slots.xml',
         'data/administration_cron.xml',
         'data/appointment_cron.xml',
+        'data/test_substances.xml',
         'views/medical_consultation_views.xml',
         'views/prescription_views.xml',
         'views/medical_extended_views.xml',
@@ -19,6 +20,7 @@
         'views/medical_prn_views.xml',
         'views/administration_views.xml',
         'views/treatment_line_views.xml',
+        'views/nursing_interview_views.xml',
         'views/resident_last_consultation_views.xml',
         'reports/report_emergency_sheet.xml',
     ],

@@ -10,3 +10,5 @@ from . import administration_slot
 from . import administration
 from . import followup_appointment
 from . import consultation_vitals
+from . import nursing_interview
+from . import test_substance

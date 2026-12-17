@@ -137,7 +137,9 @@
                 <field name="resident_id"/>
                 <field name="test_category"/>
                 <field name="title"/>
-                <field name="ordered_by_id"/>
+                <field name="test_result" optional="show"/>
+                <field name="performed_by_id" optional="show"/>
+                <field name="ordered_by_id" optional="hide"/>
             </list>
         </field>
     </record>
@@ -158,7 +160,14 @@
                             <field name="test_category"/>
                             <field name="title"/>
                             <field name="ordered_by_id"/>
+                            <field name="performed_by_id"/>
                             <field name="consultation_id"/>
+                        </group>
+                        <group invisible="test_category not in ('drug', 'alcohol')">
+                            <field name="test_result" required="test_category in ('drug', 'alcohol')"/>
+                            <field name="substance_ids" widget="many2many_tags"
+                                   invisible="test_category != 'drug'"/>
+                            <field name="result_value" invisible="test_category == 'alcohol'"/>
                         </group>
                     </group>
                     <group string="Resultado">
@@ -196,7 +205,7 @@
         <field name="name">cs.medical.treatment.line.list</field>
         <field name="model">cs.medical.treatment.line</field>
         <field name="arch" type="xml">
-            <list>
+            <list decoration-muted="end_date and end_date &lt; context_today().strftime('%Y-%m-%d')">
                 <field name="sequence" widget="handle"/>
                 <field name="description"/>
                 <field name="dose"/>
@@ -205,6 +214,7 @@
                 <field name="prn_monitor_allowed" optional="show"/>
                 <field name="frequency"/>
                 <field name="route"/>
+                <field name="end_date"/>
                 <field name="notes"/>
             </list>
         </field>
