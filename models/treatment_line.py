@@ -39,14 +39,6 @@ class MedicalTreatmentLine(models.Model):
         help="La rellena enfermería cuando se retira el medicamento. Pasada esta fecha la línea deja de "
              "salir en la hoja de administración y en el tratamiento activo, pero se conserva en el historial.",
     )
-    start_date = fields.Date(
-        related="treatment_id.start_date", store=True, string="Inicio",
-        help="Fecha de inicio del tratamiento al que pertenece la línea.",
-    )
-    history_status = fields.Selection(
-        [("active", "Activa"), ("withdrawn", "Retirada")],
-        string="Situación", compute="_compute_history_status",
-    )
     time_ids = fields.One2many(
         "cs.medical.treatment.line.time", "line_id", string="Horas de toma",
         help="Horas del día a las que se da el medicamento. Con ellas se generan cada día las "
@@ -77,17 +69,6 @@ class MedicalTreatmentLine(models.Model):
     def _current_domain(self, day):
         """Lines still in force on ``day``: no end date, or an end date not before that day."""
         return ['|', ('end_date', '=', False), ('end_date', '>=', day)]
-
-    def _history_status(self, day):
-        """'withdrawn' once the end date is before ``day``; otherwise 'active'."""
-        self.ensure_one()
-        return "withdrawn" if self.end_date and self.end_date < day else "active"
-
-    @api.depends("end_date")
-    def _compute_history_status(self):
-        today = fields.Date.context_today(self)
-        for line in self:
-            line.history_status = line._history_status(today)
 
     @api.constrains("end_date", "treatment_id")
     def _check_end_date(self):
