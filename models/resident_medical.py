@@ -64,11 +64,6 @@ class ResidentMedical(models.Model):
         "resident_id",
         string="Tratamientos",
     )
-    medication_history_line_ids = fields.Many2many(
-        "cs.medical.treatment.line", compute="_compute_medication_history_line_ids",
-        string="Historial de medicación",
-        help="Todas las líneas de tratamiento del residente, activas y retiradas, de la más reciente a la más antigua.",
-    )
     medical_followup_ids = fields.One2many(
         "cs.medical.followup",
         "resident_id",
@@ -283,13 +278,6 @@ class ResidentMedical(models.Model):
             "view_mode": "form",
             "res_id": interview.id,
         }
-
-    @api.depends("medical_treatment_ids.line_ids.end_date", "medical_treatment_ids.line_ids.start_date")
-    def _compute_medication_history_line_ids(self):
-        Line = self.env["cs.medical.treatment.line"]
-        for rec in self:
-            rec.medication_history_line_ids = Line.search(
-                [("resident_id", "=", rec.id)], order="start_date desc, id desc")
 
     def action_open_medical_treatments(self):
         self.ensure_one()
